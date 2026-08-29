@@ -1,0 +1,35 @@
+title: "GCPGuard Scanner"
+description: "Least-privilege read-only role for the GCPGuard misconfiguration scanner. Only List/Get/getIamPolicy calls -- no write permissions."
+stage: "GA"
+includedPermissions:
+  # Base / auth check
+  - resourcemanager.projects.get
+  - resourcemanager.projects.getIamPolicy
+
+  # IAM checks
+  - iam.serviceAccounts.list
+  - iam.serviceAccounts.get
+  - iam.serviceAccountKeys.list
+
+  # Secret Manager checks
+  - secretmanager.secrets.list
+  - secretmanager.secrets.get
+  - secretmanager.secrets.getIamPolicy
+  - secretmanager.versions.list
+
+  # Cloud Storage checks
+  - storage.buckets.list
+  - storage.buckets.get
+  - storage.buckets.getIamPolicy
+
+  # Cloud Logging checks
+  - logging.sinks.list
+  - logging.sinks.get
+  - logging.buckets.list
+  - logging.buckets.get
+  - logging.logEntries.list
+
+  # Compute checks (stretch)
+  - compute.instances.list
+  - compute.firewalls.list
+  - compute.zones.list
