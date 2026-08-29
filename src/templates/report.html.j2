@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GCPGuard Findings Report - {{ scan_metadata.project_id }}</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #161a22; --border: #262b36; --text: #e6e8ec; --muted: #8b93a5;
+    --critical: #e0304a; --high: #f0703a; --medium: #e8b430; --low: #4a90d9; --info: #6b7280;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem; background: var(--bg); color: var(--text);
+    font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+  .meta span { margin-right: 1.5rem; }
+  h2 { font-size: 1.2rem; margin-top: 2.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+  .stat .n { font-size: 1.8rem; font-weight: 700; }
+  .stat .l { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .stat.critical .n { color: var(--critical); }
+  .stat.high .n { color: var(--high); }
+  .stat.medium .n { color: var(--medium); }
+  .stat.low .n { color: var(--low); }
+  .risk-score { font-size: 2.2rem; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.03em; }
+  code { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 0.1rem 0.35rem; font-size: 0.85em; }
+  .badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+  .badge.critical { background: color-mix(in srgb, var(--critical) 20%, transparent); color: var(--critical); }
+  .badge.high { background: color-mix(in srgb, var(--high) 20%, transparent); color: var(--high); }
+  .badge.medium { background: color-mix(in srgb, var(--medium) 20%, transparent); color: var(--medium); }
+  .badge.low { background: color-mix(in srgb, var(--low) 20%, transparent); color: var(--low); }
+  .badge.info { background: color-mix(in srgb, var(--info) 20%, transparent); color: var(--info); }
+  .finding { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--info); border-radius: 8px; padding: 1rem 1.25rem; margin: 0.75rem 0; }
+  .finding.critical { border-left-color: var(--critical); }
+  .finding.high { border-left-color: var(--high); }
+  .finding.medium { border-left-color: var(--medium); }
+  .finding.low { border-left-color: var(--low); }
+  .finding h4 { margin: 0 0 0.5rem 0; font-size: 1rem; }
+  .finding dl { margin: 0.5rem 0 0 0; font-size: 0.88rem; }
+  .finding dt { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 0.4rem; }
+  .finding dd { margin: 0.15rem 0 0 0; }
+  .empty { color: var(--muted); font-style: italic; padding: 1rem 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>GCPGuard Findings Report</h1>
+  <div class="meta">
+    <span>Project: <strong>{{ scan_metadata.project_id }}</strong></span>
+    <span>Scanned: {{ scan_metadata.scan_time_utc }}</span>
+    <span>Categories: {{ scan_metadata.categories_scanned | join(', ') }}</span>
+  </div>
+
+  <h2>Executive Summary</h2>
+  <p>Overall risk score (weighted: Critical=10, High=5, Medium=3, Low=1):
+    <span class="risk-score">{{ risk_summary.risk_score }}</span>
+  </p>
+  <div class="summary-grid">
+    <div class="stat critical"><div class="n">{{ risk_summary.counts_by_severity.CRITICAL }}</div><div class="l">Critical</div></div>
+    <div class="stat high"><div class="n">{{ risk_summary.counts_by_severity.HIGH }}</div><div class="l">High</div></div>
+    <div class="stat medium"><div class="n">{{ risk_summary.counts_by_severity.MEDIUM }}</div><div class="l">Medium</div></div>
+    <div class="stat low"><div class="n">{{ risk_summary.counts_by_severity.LOW }}</div><div class="l">Low</div></div>
+    <div class="stat"><div class="n">{{ scan_metadata.total_findings }}</div><div class="l">Total findings</div></div>
+    <div class="stat"><div class="n">{{ risk_summary.unable_to_verify_count }}</div><div class="l">Unable to verify</div></div>
+  </div>
+
+  <h2>Findings by Severity</h2>
+  {% if not findings_by_severity %}
+  <p class="empty">No misconfigurations were found in the categories scanned.</p>
+  {% endif %}
+  {% for severity, items in findings_by_severity.items() %}
+  <h3>{{ severity }} <span class="badge {{ severity | lower }}">{{ items | length }}</span></h3>
+  {% for f in items %}
+  <div class="finding {{ f.severity | lower }}">
+    <h4>[{{ f.check_id }}] {{ f.title }}</h4>
+    <dl>
+      <dt>Category</dt><dd>{{ f.category }}</dd>
+      <dt>Resource</dt><dd><code>{{ f.resource_id }}</code></dd>
+      <dt>Location</dt><dd>{{ f.location }}</dd>
+      <dt>Description</dt><dd>{{ f.description }}</dd>
+      <dt>Remediation</dt><dd>{{ f.remediation }}</dd>
+    </dl>
+  </div>
+  {% endfor %}
+  {% endfor %}
+
+  <h2>Affected Resources</h2>
+  {% if affected_resources %}
+  <table>
+    <thead><tr><th>Severity</th><th>Category</th><th>Check</th><th>Resource</th><th>Location</th></tr></thead>
+    <tbody>
+    {% for f in affected_resources %}
+      <tr>
+        <td><span class="badge {{ f.severity | lower }}">{{ f.severity }}</span></td>
+        <td>{{ f.category }}</td>
+        <td>{{ f.check_id }}</td>
+        <td><code>{{ f.resource_id }}</code></td>
+        <td>{{ f.location }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No affected resources.</p>
+  {% endif %}
+
+  {% if unable_to_verify %}
+  <h2>Unable to Verify</h2>
+  <p>These checks could not be completed, typically due to missing permissions on the
+  scanner's own service account, or (for SM-02) audit logging not yet being enabled.
+  Grant the missing permissions (see <code>gcp-role.yaml</code>) and re-run the scan
+  for full coverage.</p>
+  <table>
+    <thead><tr><th>Check</th><th>Category</th><th>Resource</th><th>Location</th><th>Reason</th></tr></thead>
+    <tbody>
+    {% for f in unable_to_verify %}
+      <tr>
+        <td>{{ f.check_id }}</td>
+        <td>{{ f.category }}</td>
+        <td><code>{{ f.resource_id }}</code></td>
+        <td>{{ f.location }}</td>
+        <td>{{ f.description }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+</body>
+</html>

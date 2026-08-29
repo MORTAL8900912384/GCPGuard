@@ -1,0 +1,61 @@
+# GCPGuard Findings Report
+
+**Project:** {{ scan_metadata.project_id }}
+**Scan time (UTC):** {{ scan_metadata.scan_time_utc }}
+**Categories scanned:** {{ scan_metadata.categories_scanned | join(', ') }}
+
+## Executive Summary
+
+**Overall risk score:** {{ risk_summary.risk_score }} *(weighted: Critical=10, High=5, Medium=3, Low=1)*
+
+| Severity | Count |
+|---|---|
+| Critical | {{ risk_summary.counts_by_severity.CRITICAL }} |
+| High | {{ risk_summary.counts_by_severity.HIGH }} |
+| Medium | {{ risk_summary.counts_by_severity.MEDIUM }} |
+| Low | {{ risk_summary.counts_by_severity.LOW }} |
+
+Total findings: **{{ scan_metadata.total_findings }}**
+Unable to verify (missing permissions or errors): **{{ risk_summary.unable_to_verify_count }}**
+
+{% if not findings_by_severity %}
+No misconfigurations were found in the categories scanned. Nice work.
+{% endif %}
+## Findings by Severity
+{% for severity, items in findings_by_severity.items() %}
+
+### {{ severity }} ({{ items | length }})
+{% for f in items %}
+
+#### [{{ f.check_id }}] {{ f.title }}
+
+- **Category:** {{ f.category }}
+- **Resource:** `{{ f.resource_id }}`
+- **Location:** {{ f.location }}
+- **Description:** {{ f.description }}
+- **Remediation:** {{ f.remediation }}
+{% endfor %}
+{% endfor %}
+
+## Affected Resources
+
+| Severity | Category | Check | Resource | Location |
+|---|---|---|---|---|
+{% for f in affected_resources %}
+| {{ f.severity }} | {{ f.category }} | {{ f.check_id }} | `{{ f.resource_id }}` | {{ f.location }} |
+{% endfor %}
+
+{% if unable_to_verify %}
+## Unable to Verify
+
+These checks could not be completed, typically due to missing permissions on the
+scanner's own service account, or (for SM-02) audit logging not yet being enabled.
+Grant the missing permissions (see `gcp-role.yaml`) and re-run the scan for full
+coverage.
+
+| Check | Category | Resource | Location | Reason |
+|---|---|---|---|---|
+{% for f in unable_to_verify %}
+| {{ f.check_id }} | {{ f.category }} | `{{ f.resource_id }}` | {{ f.location }} | {{ f.description }} |
+{% endfor %}
+{% endif %}
