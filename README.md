@@ -7,9 +7,13 @@ prioritized findings report.
 
 **Status:** infrastructure provisioned (dedicated project, custom least-privilege role,
 scanner service account, impersonation wired up) and all 16 checks implemented (4 IAM,
-3 Secret Manager, 4 Cloud Storage, 3 Cloud Logging, 2 Compute). `output/` is currently
-empty — no scan has been run yet; run the scanner to populate it. See
-[Limitations](#limitations) for what's intentionally out of scope for v1.
+3 Secret Manager, 4 Cloud Storage, 3 Cloud Logging, 2 Compute), validated end-to-end
+against a live project. A redacted sample report (JSON/Markdown/HTML) from that run is
+in [`sample-output/`](sample-output/) — project number and IDs are replaced with
+placeholders, but the findings themselves are real output from the scanner, not
+fabricated. `output/` ships empty; run the scanner against your own project to
+regenerate it. See [Limitations](#limitations) for what's intentionally out of scope
+for v1.
 
 This is a direct architectural port of [CloudGuard](../CloudGuard) (the AWS equivalent
 of this project) retargeted at GCP's APIs — same Finding model, same graceful-
@@ -117,6 +121,11 @@ streamlit run src/dashboard.py
 
 Opens a browser tab with the risk-score summary, a filterable table (by category,
 severity, status, and free-text search), and a detail view for any selected finding.
+
+The sample project was freshly provisioned with no VMs, buckets, or secrets in it, so
+the sample report only surfaces IAM/logging/firewall findings — the Secret Manager and
+Storage checks correctly found nothing to flag, since there was nothing there yet. Run
+it against a project with real resources for a fuller picture.
 
 ## Checks
 

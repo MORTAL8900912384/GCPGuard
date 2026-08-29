@@ -1,0 +1,126 @@
+{
+  "scan_metadata": {
+    "project_id": "example-project",
+    "scan_time_utc": "2026-08-29T16:45:29.097712+00:00",
+    "categories_scanned": [
+      "iam",
+      "secretmanager",
+      "storage",
+      "logging",
+      "compute"
+    ],
+    "total_findings": 9
+  },
+  "risk_summary": {
+    "counts_by_severity": {
+      "CRITICAL": 0,
+      "HIGH": 6,
+      "MEDIUM": 1,
+      "LOW": 1,
+      "INFO": 0
+    },
+    "risk_score": 34,
+    "unable_to_verify_count": 1
+  },
+  "findings": [
+    {
+      "check_id": "IAM-01",
+      "category": "iam",
+      "severity": "HIGH",
+      "title": "Service account holds a primitive role (roles/owner or roles/editor)",
+      "resource_id": "123456789012-compute@developer.gserviceaccount.com",
+      "location": "global",
+      "description": "Service account 'serviceAccount:123456789012-compute@developer.gserviceaccount.com' is bound to 'roles/editor' at the project level -- a primitive role granting broad, undifferentiated access instead of the specific permissions the workload needs.",
+      "remediation": "Replace the primitive role with a least-privilege predefined or custom IAM role scoped to what this service account actually needs.",
+      "status": "FAIL"
+    },
+    {
+      "check_id": "SM-02",
+      "category": "secretmanager",
+      "severity": "INFO",
+      "title": "Secret not accessed in 90+ days",
+      "resource_id": "project",
+      "location": "global",
+      "description": "Secret Manager Data Access (read) audit logs are not enabled (see LOG-01), so access history isn't available to determine staleness.",
+      "remediation": "Enable Data Access audit logs for Secret Manager, then re-run this check after enough history accumulates.",
+      "status": "UNABLE_TO_VERIFY"
+    },
+    {
+      "check_id": "GCS-02",
+      "category": "storage",
+      "severity": "HIGH",
+      "title": "Data Access audit logging not enabled for Cloud Storage",
+      "resource_id": "project",
+      "location": "global",
+      "description": "Project-wide Data Access audit logging for storage.googleapis.com is missing log type(s) DATA_READ, DATA_WRITE, so object reads/writes are not captured in Cloud Logging.",
+      "remediation": "Enable DATA_READ and DATA_WRITE audit logs for storage.googleapis.com in the project's IAM audit config.",
+      "status": "FAIL"
+    },
+    {
+      "check_id": "LOG-01",
+      "category": "logging",
+      "severity": "HIGH",
+      "title": "Data Access audit logs not fully enabled for a sensitive service",
+      "resource_id": "secretmanager.googleapis.com",
+      "location": "global",
+      "description": "Secret Manager (secretmanager.googleapis.com) is missing Data Access log type(s) DATA_READ, DATA_WRITE in the project's audit config, so reads/writes against it are not fully captured in Cloud Logging.",
+      "remediation": "Add an auditConfigs entry for this service enabling DATA_READ and DATA_WRITE in the project's IAM policy (Console: IAM > Audit Logs).",
+      "status": "FAIL"
+    },
+    {
+      "check_id": "LOG-01",
+      "category": "logging",
+      "severity": "HIGH",
+      "title": "Data Access audit logs not fully enabled for a sensitive service",
+      "resource_id": "storage.googleapis.com",
+      "location": "global",
+      "description": "Cloud Storage (storage.googleapis.com) is missing Data Access log type(s) DATA_READ, DATA_WRITE in the project's audit config, so reads/writes against it are not fully captured in Cloud Logging.",
+      "remediation": "Add an auditConfigs entry for this service enabling DATA_READ and DATA_WRITE in the project's IAM policy (Console: IAM > Audit Logs).",
+      "status": "FAIL"
+    },
+    {
+      "check_id": "LOG-02",
+      "category": "logging",
+      "severity": "MEDIUM",
+      "title": "No log sink exporting to a durable, external destination",
+      "resource_id": "project",
+      "location": "global",
+      "description": "Only the built-in system sink(s) exist; logs stay in Cloud Logging's own retention window with no export to BigQuery, Cloud Storage, or Pub/Sub for longer-term retention or downstream security monitoring.",
+      "remediation": "Create a log sink exporting at least security-relevant logs (Data Access logs, audit logs) to a BigQuery dataset or a locked/retention-configured Cloud Storage bucket.",
+      "status": "FAIL"
+    },
+    {
+      "check_id": "LOG-03",
+      "category": "logging",
+      "severity": "LOW",
+      "title": "Log bucket retention period is short",
+      "resource_id": "projects/example-project/locations/global/buckets/_Default",
+      "location": "global",
+      "description": "Log bucket '_Default' retains logs for only 30 days (recommended: >= 400), limiting how far back incident investigations and staleness checks (e.g. SM-02) can look.",
+      "remediation": "Increase the bucket's retention period to at least 400 days if cost allows, or export to BigQuery/GCS for longer retention.",
+      "status": "FAIL"
+    },
+    {
+      "check_id": "COMPUTE-02",
+      "category": "compute",
+      "severity": "HIGH",
+      "title": "Firewall rule allows a sensitive port from the entire internet",
+      "resource_id": "default-allow-rdp",
+      "location": "global",
+      "description": "Firewall rule 'default-allow-rdp' allows inbound access from 0.0.0.0/0 or ::/0 on sensitive port(s): RDP (3389).",
+      "remediation": "Restrict the source range to specific trusted CIDRs, or require IAP/bastion access instead of exposing the port directly.",
+      "status": "FAIL"
+    },
+    {
+      "check_id": "COMPUTE-02",
+      "category": "compute",
+      "severity": "HIGH",
+      "title": "Firewall rule allows a sensitive port from the entire internet",
+      "resource_id": "default-allow-ssh",
+      "location": "global",
+      "description": "Firewall rule 'default-allow-ssh' allows inbound access from 0.0.0.0/0 or ::/0 on sensitive port(s): SSH (22).",
+      "remediation": "Restrict the source range to specific trusted CIDRs, or require IAP/bastion access instead of exposing the port directly.",
+      "status": "FAIL"
+    }
+  ]
+}
