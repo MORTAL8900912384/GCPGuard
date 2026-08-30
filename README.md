@@ -15,8 +15,9 @@ fabricated. `output/` ships empty; run the scanner against your own project to
 regenerate it. See [Limitations](#limitations) for what's intentionally out of scope
 for v1.
 
-This is a direct architectural port of [CloudGuard](../CloudGuard) (the AWS equivalent
-of this project) retargeted at GCP's APIs — same Finding model, same graceful-
+This is a direct architectural port of CloudGuard (a sibling AWS misconfiguration
+scanner, same author, not published in this repo) retargeted at GCP's APIs — same
+Finding model, same graceful-
 degradation pattern, same JSON/Markdown/HTML/Streamlit reporting, different cloud.
 
 ## Scope & authorization statement

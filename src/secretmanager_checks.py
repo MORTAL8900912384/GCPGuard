@@ -7,7 +7,7 @@ degrades to UNABLE_TO_VERIFY instead of guessing.
 """
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from google.api_core.exceptions import GoogleAPIError
 from google.cloud import secretmanager_v1

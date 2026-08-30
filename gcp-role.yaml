@@ -32,4 +32,3 @@ includedPermissions:
   # Compute checks (stretch)
   - compute.instances.list
   - compute.firewalls.list
-  - compute.zones.list
